@@ -31,6 +31,37 @@ File: 04-nonroot.png
 Running `id` inside the API container shows UID 10001 (appuser),
 confirming that the container runs as a non-root user.
 
+## 05 - CI pipeline passes
+
+File: 05-ci-pass.png
+
+The GitHub Actions run on main passed linting, testing, image building,
+and vulnerability scanning. The publishing job then pushed the scanned
+image to GHCR.
+
+## 06 - Pipeline gate blocks failure
+
+File: 06-ci-fail-gate.png
+
+An intentionally incorrect expected status code caused the liveness
+test to fail. The workflow stopped before the image build, showing
+that a failed test blocks later steps.
+
+## 07 - Vulnerability scan
+
+File: 07-security-scan.png
+
+Trivy scanned the built API image and reported findings by severity.
+The separate critical-vulnerability check passed, allowing the
+main-branch workflow to publish the image.
+
+## 08 - Published image
+
+File: 08-registry-image.png
+
+GitHub Container Registry lists the task tracker image with the full
+commit SHA tag for the verified main-branch build.
+
 ## 09 - Cluster ready
 
 File: 09-cluster-ready.png
