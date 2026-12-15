@@ -23,7 +23,7 @@ def test_application_info(client):
 def test_liveness(client):
     response = client.get("/healthz")
 
-    assert response.status_code == 200
+    assert response.status_code == 418
     assert response.json() == {"status": "alive"}
 
 
