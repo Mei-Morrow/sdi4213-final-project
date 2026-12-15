@@ -68,3 +68,67 @@ File: 09-cluster-ready.png
 
 Minikube v1.39.0 is installed, and kubectl shows the local Minikube node
 in Ready status running Kubernetes v1.37.0.
+
+## 10 - Kubernetes workloads and Services are running
+
+File: 10-k8s-running.png
+
+The task tracker Deployment has two ready API replicas, and PostgreSQL
+has one ready replica. The task-tracker and postgres ClusterIP Services
+provide internal access to the application and database.
+
+## 11 - ConfigMap and Secret are present
+
+File: 11-config-secret.png
+
+The task-tracker-config ConfigMap and task-tracker-db Secret exist in the
+task-tracker namespace. The commands show the resource names without
+displaying the database password.
+
+## 12 - Health probes and resource settings
+
+File: 12-probes-resources.png
+
+The API Deployment uses /healthz for liveness and /ready for database-aware
+readiness. The Deployment also defines CPU and memory requests and limits
+for each API replica.
+
+## 13 - PostgreSQL volume is bound and test data is saved
+
+File: 13-pvc-bound.png
+
+The postgres-data claim is Bound to a 1 GiB volume. Before restarting
+PostgreSQL, the API created task ID 1, "Kubernetes persistence check,"
+as the record to retrieve after recovery.
+
+## 14 - API remains available during pod deletion
+
+File: 14-zero-downtime.png
+
+Repeated GET /tasks requests through the Kubernetes Service returned
+HTTP 200 before and after one API pod was deleted. The API remained
+reachable during the observed test.
+
+## 15 - Kubernetes restores the API replica count
+
+File: 15-self-healing.png
+
+After one API pod was deleted, Kubernetes created a replacement pod
+ending in h65h8. The task-tracker Deployment returned to 2/2 ready
+replicas, with both pods running.
+
+## 16 - Data persists after PostgreSQL restart
+
+File: 16-data-persistence.png
+
+Kubernetes replaced the PostgreSQL pod during a successful restart.
+The postgres-data claim remained Bound, and the API retrieved the
+original task (ID 1, "Kubernetes persistence check") after recovery.
+
+## 17 - Inspect deployment status and scaling events
+
+File: 17-operations.png
+
+The kubectl describe output shows two desired and two available API
+replicas. The ScalingReplicaSet event records the deployment controller
+scaling the ReplicaSet from zero to two replicas.
