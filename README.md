@@ -33,6 +33,19 @@ kubectl get nodes
 kubectl get storageclass
 ```
 
+## Run the API and PostgreSQL in Docker
+
+If the API is running directly through Uvicorn, stop it with Ctrl+C first.
+
+```powershell
+docker compose up -d --build --wait
+Invoke-RestMethod http://127.0.0.1:8000/ready
+docker compose exec api id
+```
+
+Open http://127.0.0.1:8000/docs to use the containerized API.
+Run `docker compose stop` to stop both services and preserve the database volume.
+
 ## Project status
 
 ## Local development
@@ -46,7 +59,7 @@ Docker Desktop must be running with Linux containers enabled.
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe setup_env.py
-docker compose up -d --wait
+docker compose up -d --wait db
 ```
 
 The setup script generates a local .env file with a random database
@@ -56,7 +69,7 @@ on port 5433 and stores data in a named Docker volume.
 ### Start the application
 
 ```powershell
-docker compose up -d --wait
+docker compose up -d --wait db
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 
@@ -91,6 +104,4 @@ This preserves the database volume and saved tasks.
 
 ## Project status
 
-The local FastAPI/PostgreSQL application works. All 10 automated tests
-and Ruff lint checks pass. Containerization of the application, CI/CD,
-and Kubernetes workload deployment remain to be completed.
+The API image builds and runs as non-root, with CI/CD and Kubernetes workload deployment still ahead
